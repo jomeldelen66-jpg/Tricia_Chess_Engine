@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 static const std::string STARTPOS_FEN =
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -23,6 +24,7 @@ int main() {
 
     Board board;
     board.setFEN(STARTPOS_FEN);
+    std::vector<uint64_t> history;
 
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -32,12 +34,39 @@ int main() {
 
         if (cmd == "uci") {
             std::cout << "id name Tricia\n";
-            std::cout << "id author You\n";
+            std::cout << "id author jomeldelen66-jpg\n";
+            std::cout << "option name UseNNUE type check default false\n";
+            std::cout << "option name NNUEFile type string default <empty>\n";
             std::cout << "uciok\n";
         } else if (cmd == "isready") {
             std::cout << "readyok\n";
         } else if (cmd == "ucinewgame") {
             board.setFEN(STARTPOS_FEN);
+            history.clear();
+            std::fill(gTT.table.begin(), gTT.table.end(), TTEntry{});
+        } else if (cmd == "setoption") {
+            std::string token, name, value;
+            while (iss >> token) {
+                if (token == "name") {
+                    name.clear();
+                    while (iss >> token && token != "value") {
+                        if (!name.empty()) name += ' ';
+                        name += token;
+                    }
+                }
+                if (token == "value") {
+                    value.clear();
+                    while (iss >> token) {
+                        if (!value.empty()) value += ' ';
+                        value += token;
+                    }
+                }
+            }
+            if (name == "NNUEFile" && !value.empty()) {
+                gNNUE.loadWeights(value);
+            } else if (name == "UseNNUE") {
+                gNNUE.enabled = (value == "true" || value == "1");
+            }
         } else if (cmd == "d") {
             board.print();
         } else if (cmd == "perft") {
@@ -45,6 +74,7 @@ int main() {
             iss >> depth;
             std::cout << "perft(" << depth << ") = " << perft(board, depth) << "\n";
         } else if (cmd == "position") {
+            history.clear();
             std::string type;
             iss >> type;
             if (type == "startpos") {
@@ -62,7 +92,10 @@ int main() {
             while (iss >> tok) {
                 if (tok == "moves") continue;
                 Move m = parseUCIMove(board, tok);
-                if (m.from != m.to) board = makeMove(board, m);
+                if (m.from != m.to) {
+                    history.push_back(gZobrist.hash(board));
+                    board = makeMove(board, m);
+                }
             }
         } else if (cmd == "go") {
             SearchLimits limits;
