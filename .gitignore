@@ -1,4 +1,4 @@
 tricia
 *.o
 *.nnue
-tools/make_dummy_nnue
+tools/
