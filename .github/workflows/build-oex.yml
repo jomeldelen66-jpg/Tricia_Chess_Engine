@@ -24,9 +24,6 @@ jobs:
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER=$(find "$SDK_ROOT" -path "*/cmdline-tools/*/bin/sdkmanager" -type f 2>/dev/null | head -n 1)
-          echo "SDK_ROOT=$SDK_ROOT"
-          echo "SDKMANAGER=$SDKMANAGER"
-          ls -la "$SDK_ROOT" "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools" 2>/dev/null || true
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
             "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0"
@@ -35,12 +32,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build OEX APK
+      - name: Build signed debug OEX APK
         working-directory: oex
-        run: gradle assembleRelease --stacktrace
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: tricia-oex-apk
-          path: oex/app/build/outputs/apk/release/*.apk
+          path: oex/app/build/outputs/apk/debug/*.apk
