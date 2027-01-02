@@ -23,6 +23,7 @@ jobs:
           packages: platform-tools
 
       - name: Setup Gradle wrapper and build APK
+        working-directory: oex
         run: |
           chmod +x ./gradlew
           ./gradlew assembleRelease --stacktrace
@@ -31,4 +32,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tricia-oex-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: oex/app/build/outputs/apk/release/*.apk
+          
