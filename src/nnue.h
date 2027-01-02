@@ -44,7 +44,7 @@ public:
         f.read(reinterpret_cast<char*>(wOutput.data()), wOutput.size() * sizeof(int16_t));
         f.read(reinterpret_cast<char*>(&bOutput), sizeof(int32_t));
 
-        loaded = f.good();
+        char extra; loaded = !f.fail() && !f.get(extra);
         return loaded;
     }
 
@@ -77,7 +77,7 @@ public:
             sum += int64_t(v) * wOutput[h];
         }
         int cp = static_cast<int>(sum / 64);
-        return (b.side == WHITE) ? cp : -cp;
+        return cp;
     }
 };
 
