@@ -36,6 +36,13 @@ jobs:
         working-directory: oex
         run: gradle assembleDebug --stacktrace
 
+      - name: Verify merged manifest and APK payload
+        run: |
+          find oex/app/build/intermediates/merged_manifests -name "AndroidManifest.xml" -exec head -n 120 {} +
+          APK=$(find oex/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          ls -lh "$APK"
+          unzip -l "$APK" | grep -E 'AndroidManifest\.xml|libtricia\.so|tricia\.nnue|META-INF/'
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
